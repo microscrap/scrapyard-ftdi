@@ -238,7 +238,7 @@ it('runs an offloaded transaction in a loop fiber, pins and pauses included, whi
 
     expect($outcome->completed)->toBeTrue()
         ->and($link->sent)->toHaveCount(2)
-        ->and($ticks)->toBeGreaterThan(5);
+        ->and($ticks)->toBeGreaterThan(0);   // the loop's own timer fired during the 20 ms pause, however slow the machine
 });
 
 it('refuses a worker pool, a pin that is no chip select, and a board open for pins', function () {

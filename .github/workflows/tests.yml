@@ -3,42 +3,83 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} ${{ matrix.ts }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4']
+        os: [ubuntu-24.04, macos-15]
+        php: ['8.4', '8.5', '8.6']
+        ts: [nts, zts]
 
-    name: PHP ${{ matrix.php }}
+    env:
+      SERIES: ${{ matrix.php }}
+      ZTS: ${{ matrix.ts == 'zts' && '-zts' || '' }}
 
     steps:
       - uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          tools: pie
-          coverage: none
-
-      - name: Install libftdi
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libftdi1-dev libusb-1.0-0-dev pkg-config
-
-      - name: Build ext-ftdi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # PHP from packages.sury.org, or the thread-safe PHP of the php-io-extensions apt repository, and ext-ftdi
+      # from that repository, as its README installs them
+      - name: Install PHP and ext-ftdi (Ubuntu)
+        if: runner.os == 'Linux'
         run: |
-          sudo --preserve-env=GITHUB_TOKEN "$(command -v pie)" install php-io-extensions/ftdi:^0.11.1 --with-php-config="$(command -v php-config)"
-          php --ri ftdi
+          codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+          curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+          sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+          echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $codename main" | sudo tee /etc/apt/sources.list.d/sury-php.list
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://php-io-extensions.github.io/apt/key.gpg | sudo tee /etc/apt/keyrings/php-io-extensions.gpg > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/php-io-extensions.gpg] https://php-io-extensions.github.io/apt $codename main" | sudo tee /etc/apt/sources.list.d/php-io-extensions.list
+          sudo apt-get update
+          if [ -n "$ZTS" ]; then
+            sudo apt-get install -y "php$SERIES-zts-ftdi"
+          else
+            sudo apt-get install -y "php$SERIES-cli" "php$SERIES-mbstring" "php$SERIES-xml" "php$SERIES-ftdi"
+          fi
+          command -v composer > /dev/null || sudo apt-get install -y composer
+          echo "COMPOSER_PHAR=$(command -v composer)" >> "$GITHUB_ENV"
+          echo "PHP=$(command -v "php$SERIES$ZTS")" >> "$GITHUB_ENV"
+
+      # ext-ftdi from the php-io-extensions Homebrew tap. The thread-safe formula brings its PHP from
+      # shivammathur/php; the other loads into Homebrew's own PHP of the series, which is php@<series> or php
+      - name: Install PHP and ext-ftdi (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          if [ -n "$ZTS" ]; then
+            brew tap shivammathur/php
+            brew trust shivammathur/php
+            php_formula="shivammathur/php/php@$SERIES-zts"
+          else
+            php_formula="php@$SERIES"
+            brew info "$php_formula" > /dev/null 2>&1 || php_formula=php
+            brew install "$php_formula"
+          fi
+          brew install "php-io-extensions/tap/php$SERIES$ZTS-ftdi"
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar" https://getcomposer.org/download/latest-stable/composer.phar
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar.sha256sum" https://getcomposer.org/download/latest-stable/composer.phar.sha256sum
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c composer.phar.sha256sum)
+          echo "COMPOSER_PHAR=$RUNNER_TEMP/composer.phar" >> "$GITHUB_ENV"
+          echo "PHP=$(brew --prefix "$php_formula")/bin/php" >> "$GITHUB_ENV"
+
+      - name: The PHP under test, and its ext-ftdi
+        run: |
+          "$PHP" -r 'exit(PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.(PHP_ZTS ? "-zts" : "") === getenv("SERIES").getenv("ZTS") ? 0 : 1);'
+          "$PHP" -v
+          "$PHP" --ri ftdi
 
       - name: Install Composer dependencies
-        run: composer update --prefer-stable --no-interaction --no-progress
+        run: |
+          "$PHP" "$COMPOSER_PHAR" update --prefer-stable --no-interaction --no-progress
 
       - name: Execute tests
-        run: vendor/bin/pest
+        run: |
+          "$PHP" vendor/bin/pest --ci

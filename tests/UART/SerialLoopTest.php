@@ -23,8 +23,7 @@ it('samples a watched port on its timer and mails what the chip sent', function 
 
     $port->watch();
     $loop->at(0.02, function () use ($link) { $link->replies[] = "+READY\r\n"; });
-    $loop->at(0.06, fn () => $port->unwatch());
-    $loop->run();
+    runUntil($loop, fn (): bool => $mail->events !== [], fn () => $port->unwatch());
 
     expect(array_map(fn (UARTReceived $received) => $received->bytes, $mail->events))->toBe(["+READY\r\n"])
         ->and($mail->events[0]->name())->toBe('gpio.uart.ft232h');

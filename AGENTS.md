@@ -4,7 +4,7 @@
 
 ## Role
 
-The FTDI adapter for `scrapyard-io/framework` 0.11: the `ftdi` driver on the I2C, SPI, DigitalIO and UART managers, on `ext-ftdi` directly; no `microscrap/*` binding. Depends on the `gpio/*` splits, never on the whole framework.
+The FTDI adapter for `scrapyard-io/framework` 0.12: the `ftdi` driver on the I2C, SPI, DigitalIO and UART managers, on `ext-ftdi` directly; no `microscrap/*` binding. Depends on the `gpio/*` splits, never on the whole framework.
 
 ## Rules
 

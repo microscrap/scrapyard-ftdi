@@ -25,7 +25,7 @@ ext-ftdi (libftdi, 1:1)
     → scrapyard-io/framework (gpio/*)    managers, transports, transactions, loop and via()
 ```
 
-Requires `gpio/{contracts,digital,i2c,spi,uart,nuts-and-bolts}` ^0.11.5 and `ext-ftdi` ^0.11.1, the first that takes addresses. Replaces `microscrap/scrapyard-usb` and `microscrap/mpsse`.
+Requires `gpio/{contracts,digital,i2c,spi,uart,nuts-and-bolts}` ^0.12.0 and `ext-ftdi` ^0.12.0. Replaces `microscrap/scrapyard-usb` and `microscrap/mpsse`.
 
 # Provider
 
