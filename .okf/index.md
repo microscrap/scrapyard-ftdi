@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # microscrap/scrapyard-ftdi — knowledge bundle
 
-FTDI adapter for `scrapyard-io/framework` 0.11. Registers the `ftdi` driver on the I2C, SPI, DigitalIO and UART managers, on `ext-ftdi` directly.
+FTDI adapter for `scrapyard-io/framework` 0.12. Registers the `ftdi` driver on the I2C, SPI, DigitalIO and UART managers, on `ext-ftdi` directly.
 
 Read this index first, then only the concepts the task needs. Every concept is `status: draft` until a human verifies it.
 

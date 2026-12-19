@@ -2,7 +2,7 @@
     "name": "microscrap/scrapyard-ftdi",
     "description": "FTDI connection drivers for the ScrapyardIO GPIO framework: I2C, SPI and digital pins on the MPSSE engine, and UART, on ext-ftdi",
     "type": "library",
-    "version": "0.11.5",
+    "version": "0.12.0",
     "keywords": [
         "scrapyard-io",
         "gpio",
@@ -20,19 +20,19 @@
     ],
     "require": {
         "php": "~8.4.27||^8.5.12",
-        "ext-ftdi": "^0.11.1",
-        "gpio/contracts": "^0.11.5",
-        "gpio/digital": "^0.11.5",
-        "gpio/i2c": "^0.11.5",
-        "gpio/nuts-and-bolts": "^0.11.5",
-        "gpio/spi": "^0.11.5",
-        "gpio/uart": "^0.11.5",
-        "venusian-voyager/nuts-and-bolts": "^0.11.0"
+        "ext-ftdi": "^0.12.0",
+        "gpio/contracts": "^0.12.0",
+        "gpio/digital": "^0.12.0",
+        "gpio/i2c": "^0.12.0",
+        "gpio/nuts-and-bolts": "^0.12.0",
+        "gpio/spi": "^0.12.0",
+        "gpio/uart": "^0.12.0",
+        "venusian-voyager/nuts-and-bolts": "^0.12.0"
     },
     "require-dev": {
-        "pestphp/pest": "^4",
-        "venusian-voyager/config": "^0.11.0",
-        "venusian-voyager/vessel": "^0.11.0"
+        "pestphp/pest": "^5",
+        "venusian-voyager/config": "^0.12.0",
+        "venusian-voyager/vessel": "^0.12.0"
     },
     "autoload": {
         "psr-4": {
@@ -46,7 +46,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.11.x-dev"
+            "dev-main": "0.12.x-dev"
         },
         "venusian": {
             "providers": [

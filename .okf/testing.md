@@ -32,4 +32,4 @@ I2C has had no chip on the wire yet: its streams are checked as recorded.
 
 # CI
 
-ubuntu, PHP 8.4, libftdi from apt, `pie install php-io-extensions/ftdi:^0.11.1`. Green only once ext-ftdi 0.11.1 and the framework's 0.11.5 are published.
+ubuntu, PHP 8.4, 8.5 and 8.6, NTS and ZTS, libftdi from apt, `pie install php-io-extensions/ftdi:^0.12`. Green only once ext-ftdi 0.12 and the framework's 0.12 are published.

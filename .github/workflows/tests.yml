@@ -3,20 +3,22 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} ${{ matrix.ts }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4']
-
-    name: PHP ${{ matrix.php }}
+        os: [ubuntu-24.04, macos-15]
+        php: ['8.4', '8.5', '8.6']
+        ts: [nts, zts]
 
     steps:
       - uses: actions/checkout@v5
@@ -24,21 +26,33 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          tools: pie
+          tools: composer, pie
           coverage: none
+        env:
+          phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
 
-      - name: Install libftdi
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libftdi1-dev libusb-1.0-0-dev pkg-config
+      - name: Install libftdi (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libftdi1-dev libusb-1.0-0-dev
 
+      - name: Install libftdi (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libftdi pkgconf
+
+      # PIE builds ext-ftdi for this job's PHP; on Linux its extension directory is root's
       - name: Build ext-ftdi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sudo --preserve-env=GITHUB_TOKEN "$(command -v pie)" install php-io-extensions/ftdi:^0.11.1 --with-php-config="$(command -v php-config)"
+          sudo_if_linux=()
+          if [ "$RUNNER_OS" = Linux ]; then sudo_if_linux=(sudo --preserve-env=GITHUB_TOKEN); fi
+          "${sudo_if_linux[@]}" "$(command -v pie)" install php-io-extensions/ftdi:^0.12 --with-php-config="$(command -v php-config)"
           php --ri ftdi
 
       - name: Install Composer dependencies
         run: composer update --prefer-stable --no-interaction --no-progress
 
       - name: Execute tests
-        run: vendor/bin/pest
+        run: vendor/bin/pest --ci

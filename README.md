@@ -22,12 +22,13 @@ There is no PWM driver.
 
 ## Requirements
 
-- PHP 8.4 or newer, on Linux or macOS
-- libftdi1 and libusb-1.0:
-  - Debian and Ubuntu: `apt install libftdi1-dev libusb-1.0-0-dev pkg-config`
-  - macOS: `brew install libftdi`
-- [`ext-ftdi`](https://github.com/php-io-extensions/ftdi) 0.11.1: `pie install php-io-extensions/ftdi`
-- `scrapyard-io/framework` 0.11.5, or just the `gpio/*` components it is split into
+- PHP 8.4, 8.5 or 8.6, thread-safe or not, on Linux or macOS
+- [`ext-ftdi`](https://github.com/php-io-extensions/ftdi) 0.12, one of these ways:
+  - `php computer scrapyard:ext ftdi`, from `scrapyard-io/framework`, which asks which of the ways below to take
+  - Debian 13, Ubuntu 24.04 or 26.04: `apt install php8.4-ftdi`, or `php8.4-zts-ftdi`, from the [php-io-extensions apt repository](https://github.com/php-io-extensions/apt)
+  - macOS: `brew install php-io-extensions/tap/php8.4-ftdi`, or `php8.4-zts-ftdi`, from the [php-io-extensions Homebrew tap](https://github.com/php-io-extensions/homebrew-tap)
+  - Any PHP, built on the machine: `pie install php-io-extensions/ftdi`, after libftdi1 and libusb-1.0 (`apt install libftdi1-dev libusb-1.0-0-dev pkg-config`, or `brew install libftdi`)
+- `scrapyard-io/framework` 0.12, or just the `gpio/*` components it is split into
 - On Linux, access to the USB device. For example, add `/etc/udev/rules.d/99-ftdi.rules`:
 
   ```
