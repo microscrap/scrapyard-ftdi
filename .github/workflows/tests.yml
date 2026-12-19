@@ -46,6 +46,7 @@ jobs:
             sudo apt-get install -y "php$SERIES-cli" "php$SERIES-mbstring" "php$SERIES-xml" "php$SERIES-ftdi"
           fi
           command -v composer > /dev/null || sudo apt-get install -y composer
+          echo "COMPOSER_PHAR=$(command -v composer)" >> "$GITHUB_ENV"
           echo "PHP=$(command -v "php$SERIES$ZTS")" >> "$GITHUB_ENV"
 
       # ext-ftdi from the php-io-extensions Homebrew tap. The thread-safe formula brings its PHP from
@@ -63,7 +64,10 @@ jobs:
             brew install "$php_formula"
           fi
           brew install "php-io-extensions/tap/php$SERIES$ZTS-ftdi"
-          brew install composer
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar" https://getcomposer.org/download/latest-stable/composer.phar
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar.sha256sum" https://getcomposer.org/download/latest-stable/composer.phar.sha256sum
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c composer.phar.sha256sum)
+          echo "COMPOSER_PHAR=$RUNNER_TEMP/composer.phar" >> "$GITHUB_ENV"
           echo "PHP=$(brew --prefix "$php_formula")/bin/php" >> "$GITHUB_ENV"
 
       - name: The PHP under test, and its ext-ftdi
@@ -74,7 +78,7 @@ jobs:
 
       - name: Install Composer dependencies
         run: |
-          "$PHP" "$(command -v composer)" update --prefer-stable --no-interaction --no-progress
+          "$PHP" "$COMPOSER_PHAR" update --prefer-stable --no-interaction --no-progress
 
       - name: Execute tests
         run: |
