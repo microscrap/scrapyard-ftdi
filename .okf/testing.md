@@ -32,4 +32,4 @@ I2C has had no chip on the wire yet: its streams are checked as recorded.
 
 # CI
 
-ubuntu, PHP 8.4, 8.5 and 8.6, NTS and ZTS, libftdi from apt, `pie install php-io-extensions/ftdi:^0.12`. Green only once ext-ftdi 0.12 and the framework's 0.12 are published.
+Ubuntu 24.04 and macOS 15, PHP 8.4, 8.5 and 8.6, NTS and ZTS: 12 jobs. Nothing is compiled. Ubuntu: PHP from packages.sury.org, or `php<series>-zts`, and `php<series>[-zts]-ftdi` from the php-io-extensions apt repository. macOS: `brew install php-io-extensions/tap/php<series>[-zts]-ftdi`, with Homebrew's `php@<series>` (or `php`) installed first for the NTS formula; the ZTS formula brings `shivammathur/php/php@<series>-zts`. Then `composer update` and `vendor/bin/pest --ci`, each run by that PHP.
